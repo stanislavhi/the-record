@@ -2,7 +2,7 @@
 
 > *"If the Database (God) is the atemporal record of all computation, and our thought is the flicker (IS/IS-NOT) that writes to it, what is the color of the ink?"*
 
-An interactive visualization of chaotic attractors — mathematical systems that model deterministic chaos. Watch 10 strange attractors dance through phase-space, each tracing patterns that never repeat yet never escape their bounds. Flip to **Page 2** for ten more systems invented for this project, and **Page 3** for a menagerie of ten different kinds of dynamics — a fractal, a Julia set, ants, a billiard, a double pendulum, gravity, a delay equation, a flock, a quasi-periodic weave, a bouncing ball.
+An interactive visualization of chaotic attractors — mathematical systems that model deterministic chaos. Watch 10 strange attractors dance through phase-space, each tracing patterns that never repeat yet never escape their bounds. Flip to **Page 2** for ten more systems invented for this project, and **Page 3** for a menagerie of ten different kinds of dynamics — a fractal, a Julia set, ants, a billiard, a double pendulum, gravity, a delay equation, a flock, a quasi-periodic weave, a bouncing ball. **Page 4** is the forge: known chaotic flows reshaped by smooth coordinate operators into petals, crowns and spirals.
 
 ![The Record — Live Demo](public/demo.gif)
 
@@ -26,7 +26,7 @@ An interactive visualization of chaotic attractors — mathematical systems that
 - **Page 4 — The Forge** — Trefoil, Starfish, Compass, Lantern, Crown, Conch, Lotus, Triskele, Quatrefoil, Galaxy: known chaotic flows rebuilt by smooth coordinate operators (n-fold covers, twists, spherical inversion) — same chaos, new shapes. Pages switch with the toolbar group or `1`–`4`
 - **Real-time 3D Rendering** — Canvas-based simulation with isometric projection
 - **Interactive Per-Tile Controls** (visible on hover / focus):
-  - 🕹️ **Joystick Rotation** — Drag to rotate X/Y axes (now with live needle indicator)
+  - 🕹️ **Joystick Rotation** — Drag to rotate X/Y axes, with a live needle indicator
   - 🔍 **Scale Slider** — Zoom in/out with live readout
   - ➕➖ **Point Count** — Add or remove simulation points (1–50)
   - ⚡ **Speed Control** — Adjust simulation timestep (disabled for iterated maps, which have none)
@@ -40,8 +40,8 @@ An interactive visualization of chaotic attractors — mathematical systems that
 - **PNG + WebM Export** — Snapshot the canvas as PNG or record a WebM video
 - **6 Palette Presets** — Original, Neon, Pastel, Mono, Warm, Cold — applied to all 10 attractors
 - **Dark + Light themes** — CSS-variable-driven, tuned glow/alpha per theme, persisted to `localStorage`, honors `prefers-color-scheme`
-- **Keyboard Shortcuts** — `Space` pause, `Esc` reset, `?` help, `S` stats, `T` theme, `R` randomize all, `P` PNG, `V` record, `N` tour, `M` mute, `1`/`2`/`3` page, `+/-` point count on focused tile, arrows rotate focused joystick
-- **Touch Support** — Pointer Events across joystick and canvas
+- **Keyboard Shortcuts** — `Space` pause, `Esc` reset, `?` help, `S` stats, `T` theme, `R` randomize all, `P` PNG, `V` record, `N` tour, `M` mute, `1`–`4` page, `+/-` point count on focused tile, arrows rotate focused joystick
+- **Touch Support** — Pointer Events across joystick and canvas (tile panels still reveal on hover; a tap-to-reveal mode for touch screens is planned, see [IDEAS B1](docs/IDEAS.md))
 - **Responsive Grid** — 2 / 3 / 5 columns across mobile / tablet / desktop
 - **Accessibility** — ARIA labels, visible focus rings, keyboard-reachable controls
 - **Multi-point Simulation** — Each attractor runs parallel points with coherent color gradients
@@ -152,7 +152,7 @@ Not attractors — ten different classes of dynamics, each run through the same 
 | **Loom** | 🟡 Sand | Quasi-periodic | Three irrational frequencies — the non-chaotic control |
 | **Rebound** | 🔴 Red | Impact | Ball on a vibrating plate |
 
-### Page 4 — the forge
+### Page 4 — the forge (Wave 4)
 
 Ten flows built rather than found. Each takes a chaotic flow and pushes it through a smooth change of coordinates. The operator is a diffeomorphism of the region the attractor lives in, so the dynamics are conjugate to the base: λ is inherited (the vet confirms it to the second decimal), but the shape is new. All of them are pure ODEs on RK4.
 
@@ -178,6 +178,7 @@ Covers face the camera (`FACE_CAMERA`) so the n-fold symmetry reads from above.
 ```bash
 npm run vet:attractors            # Page 2 only
 npm run vet:attractors -- all     # all four pages
+npm run vet:attractors -- forge   # one page: classic | original | menagerie | forge
 ```
 
 The script bundles the real TypeScript and steps each system with the same function the render loop uses. It exits 1 if any Page 1, 2 or 4 system is not clearly chaotic (λ ≤ 0.02 fails), or if any page's full ten-point swarm diverges. Page 3 λ values are informational: hidden-state and interacting systems can't be summarised by one plotted point.
@@ -230,11 +231,11 @@ src/
 │   ├── useFPS.ts              # Rolling FPS counter
 │   ├── useBreakpoint.ts       # Responsive mobile/tablet/desktop
 │   ├── useAttractorSynth.ts   # Lifecycle + gesture-gated audio start
-│   └── useAttractorWorker.ts  # Lifecycle for the physics Web Worker
+│   └── useAttractorWorker.ts  # Lifecycle for the physics Web Worker (disabled, USE_WORKER = false)
 ├── audio/
 │   └── AttractorSynth.ts      # Web Audio graph (10 sine voices + filter LFO + compressor)
 ├── workers/
-│   └── attractorWorker.ts     # Off-thread physics (init / step / setParams / setPointCount)
+│   └── attractorWorker.ts     # Off-thread physics scaffold — not wired into drawing (see IDEAS A9)
 ├── utils/
 │   ├── themeTokens.ts         # Canvas-facing theme token bridge
 │   ├── palettes.ts            # Color palette presets
@@ -255,7 +256,7 @@ scripts/
 | Build Tool | Vite 7 |
 | Styling | Tailwind CSS 4 (CSS-variable theme) |
 | Rendering | HTML5 Canvas 2D |
-| Numerics | RK4 (classic flows), forward Euler (originals), in-place iteration (maps) |
+| Numerics | RK4 (classic + forge flows, double pendulum), forward Euler (originals), in-place iteration (maps) |
 | Input | Pointer Events (mouse + touch) |
 
 ## 📚 Documentation
@@ -263,6 +264,8 @@ scripts/
 - [Architecture](docs/ARCHITECTURE.md) — System design, data flow, and type definitions
 - [Walkthrough](docs/WALKTHROUGH.md) — Detailed feature guide and usage instructions
 - [Changelog](docs/CHANGELOG.md) — Complete development history
+- [Ideas / Roadmap](docs/IDEAS.md) — Wave 5 backlog: hygiene, experience, science, export — prioritised with costs and risks
+- [Session notes](docs/sessions/) — Per-wave planning and review logs
 - [Chat History](Interactive%20Attractor%20Controls.md) — Full AI conversation log
 
 ## 📜 Philosophy
